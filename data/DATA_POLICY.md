@@ -1,0 +1,1 @@
+All profiles, identifiers, protocols and criteria are fictional. Do not put identifiable patient information into this prototype. Any future real-data study requires appropriate governance, ethics review where applicable, lawful basis, data minimisation, security controls and clinical research oversight.
