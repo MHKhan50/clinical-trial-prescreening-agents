@@ -15,6 +15,54 @@ ClinMatch explores how agentic workflows can convert structured eligibility crit
 - Reproducible JSON benchmark export.
 - Research protocol with baselines, metrics and evaluation plan.
 
+## Real-registry study: how much of trial eligibility can a prescreening agent check?
+Before any agent screens patients, one number sets its ceiling: how many eligibility criteria can be decided from the
+structured fields of an electronic health record at all. This study measures it on real protocols.
+
+**Data.** ClinicalTrials.gov API v2 (US National Library of Medicine; public domain), retrieved 2026-12-11:
+recruiting interventional trials for eight common conditions, up to 400 each, 2,822 trials after removing
+duplicates, 49,563 criteria (median 15 per trial). Each bullet of the
+inclusion or exclusion list is one criterion.
+
+**Method.** Transparent rules (`src/clinmatch/ctgov.py`) put each criterion in one of 12 categories, checked in a
+fixed order (consent and investigator judgement first). Categories are mapped to *structured* (age, sex, diagnosis,
+medication, procedure, lab or vital threshold), *partly* (clinical scales, pregnancy, lifestyle, and criteria the rules
+cannot place) or *needs a person* (consent, capacity, investigator judgement, study logistics).
+
+| Condition | Criteria | Structured | Partly | Needs a person |
+|---|---|---|---|---|
+| breast cancer | 8,905 | 61% | 26% | 14% |
+| type 2 diabetes | 6,754 | 57% | 30% | 12% |
+| heart failure | 6,429 | 57% | 32% | 11% |
+| chronic kidney disease | 5,877 | 55% | 32% | 12% |
+| asthma | 3,666 | 54% | 32% | 14% |
+| COPD | 4,570 | 50% | 38% | 12% |
+| hypertension | 6,202 | 50% | 39% | 12% |
+| major depressive disorder | 7,160 | 43% | 44% | 13% |
+| **All** | 49,563 | **54%** | 34% | 12% |
+
+![Checkability of eligibility criteria](results/ctgov/checkability.png)
+
+1. **About half of the criteria can be checked from structured data** (54%), from
+   43% in depression trials, where rating scales dominate,
+   to 61% in breast cancer.
+2. **Only 7% of trials (about 1 in 14) have inclusion criteria that are all
+   structured.** For the rest, an agent can rule patients out but cannot confirm eligibility on its own; abstaining and
+   handing over to a person is the expected outcome, not a failure.
+3. **Inclusion lists need people more than exclusion lists** (17% vs
+   9% of criteria), mostly for consent and capacity.
+4. **Thresholds cluster on a few values**, which is what makes rule checks practical: HbA1c 6.5, 10, 7, 7.5 %;
+   eGFR 30, 60, 15, 45 mL/min/1.73 m²; LVEF 50, 40, 35, 45 %; BMI 25, 30, 18, 18.5 kg/m².
+
+**Limits.** The categories come from rules, not from annotators; 23% of criteria fall
+outside every rule and are counted as *partly*. A random sample of 300 criteria with their rule label is in
+`results/ctgov/criteria_sample_for_checking.csv` for manual checking (column `correct_category`); agreement will be
+reported once it is labelled. "Structured" means a field normally exists in an EHR, not that it is recorded or
+correct for a given patient.
+
+Run: Kaggle notebook `notebooks/clinmatch_ctgov_cpu.ipynb` or `python src/clinmatch/ctgov.py` (internet needed).
+Trial records used are in `results/ctgov/trials.jsonl.gz`.
+
 ## Workflow
 1. Intake and deduplication
 2. Trial protocol parsing

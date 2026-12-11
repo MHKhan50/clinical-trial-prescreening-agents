@@ -27,30 +27,48 @@ CONDITIONS = ["type 2 diabetes", "hypertension", "heart failure", "chronic kidne
 FIELDS = "NCTId,BriefTitle,Condition,EligibilityCriteria,MinimumAge,MaximumAge,Sex,Phase,StartDate,EnrollmentCount"
 
 # Ordered: the first matching rule wins, so the narrower person-only categories come first.
+CMP = r"(≥|≤|>|<|=|\\<|\\>|upper limit|uln|between \d|\d+(\.\d+)?\s*(%|mg|mmol|µmol|umol|ml/min|kg/m|mmhg|g/l|g/dl|x ?10|k/|cells|/mcl|/ul))"
+LABS = (r"hba1c|a1c|egfr|gfr|creatinine|bmi|body mass|blood pressure|systolic|diastolic|sbp|dbp|ejection fraction|lvef|"
+        r"fev1|fvc|dlco|potassium|sodium|alt|ast|bilirubin|hemoglobin|haemoglobin|hb|platelets?|neutrophils?|anc|wbc|"
+        r"white blood cell|inr|ntprobnp|nt-probnp|bnp|ldl|triglycerid\w*|glucose|uacr|albumin|saturation|spo2|pawp|"
+        r"heart rate|qtc?|troponin|tsh|lipase|amylase")
+SCORES = (r"hamd|ham-d|hdrs|madrs|ces-d|phq-?9|gad-?7|ecog|nyha|karnofsky|mmse|mini mental|moca|c-ssrs|columbia|"
+          r"6mwt|six-minute|6-minute|cat score|mmrc|act score|acq|edss|apache|child-pugh|charlson|score of")
+
+# Ordered: the first matching rule wins, so the narrower person-only categories come first.
 RULES = [
-    ("consent_or_capacity", r"\b(informed consent|consent form|willing|able to (understand|comply|read|follow)|"
-                            r"comply with|cooperat|signed)\b"),
-    ("investigator_judgement", r"\b(opinion of the (investigator|physician)|investigator('s)? (judg|discretion|opinion)|"
-                               r"judg(e)?ment of the|considered (unsuitable|inappropriate)|clinically significant)\b"),
-    ("participation_logistics", r"\b(participat\w* in (another|other|any) (clinical )?(trial|study)|enrolled in|"
-                                r"investigational (drug|product|device)|life expectancy|reside|travel|internet|smartphone)\b"),
-    ("pregnancy_contraception", r"\b(pregnan\w*|breast-?feeding|lactat\w*|contracepti\w*|childbearing)\b"),
-    ("lab_or_vital_threshold", r"\b(hba1c|a1c|egfr|gfr|creatinine|bmi|body mass|blood pressure|systolic|diastolic|"
-                               r"ejection fraction|lvef|fev1|potassium|alt|ast|bilirubin|hemoglobin|haemoglobin|"
-                               r"platelet|neutrophil|ntprobnp|nt-probnp|bnp|ldl|triglycerid|glucose|uacr|albumin)\b"
-                               r".*(\d|≥|≤|>|<|upper limit|uln)"),
-    ("demographic", r"\b(aged?|years? (old|of age)|male|female|men|women)\b.*\d|^\s*(male|female|men|women)\b"),
-    ("medication", r"\b(treat\w* with|taking|receiv\w*|use of|therapy|medication|insulin|metformin|sglt2|glp-1|"
-                   r"statin|steroid|corticosteroid|anticoagul\w*|chemotherapy|dose|drug)\b"),
-    ("procedure_or_event", r"\b(surgery|transplant|myocardial infarction|stroke|hospitali[sz]\w*|dialysis|"
-                           r"radiotherapy|procedure|biopsy|admission)\b"),
-    ("diagnosis_or_history", r"\b(diagnos\w*|history of|known|documented|confirmed|disease|disorder|cancer|"
-                             r"diabetes|hypertension|failure|infection|hiv|hepatitis|syndrome|stage)\b"),
+    ("consent_or_capacity", r"\b(informed consent|written consent|given consent|consent to participate|consent form|assent|"
+                            r"willing\w*|able to (understand|comply|read|follow|give)|comply with|cooperat\w*|signed)\b"),
+    ("investigator_judgement", r"\b(opinion of the (investigator|physician|interventionalist|principal investigator)|"
+                               r"investigator('s)? (judg\w*|discretion|opinion|assessment)|judg(e)?ment of the|"
+                               r"in the judg(e)?ment|considered (unsuitable|inappropriate)|as judged by|per study physicians)\b"),
+    ("participation_logistics", r"\b(participat\w* in (another|other|any)|other (clinical )?(trial|stud(y|ies))|enrolled in|"
+                                r"investigational (drug|product|device|agent)|previous(ly)? (randomi[sz]\w*|entered)|"
+                                r"life expectancy|reside|travel|internet|smartphone|speak|language|english|french|"
+                                r"insurance|social security|study fee|availab\w* for)\b"),
+    ("pregnancy_contraception", r"\b(pregnan\w*|breast-?feeding|lactat\w*|contracepti\w*|childbearing|postpartum)\b"),
+    ("clinical_score", r"\b(" + SCORES + r")\b"),
+    ("lab_or_vital_threshold", r"\b(" + LABS + r")\b.*" + CMP),
+    ("demographic", r"\b(age[sd]?|years? (old|of age)|younger than|older than)\b.*\d|^\s*(male|female|men|women)\b"),
+    ("substance_or_lifestyle", r"\b(alcohol|substance|drug (abuse|dependence|use)|smok\w*|tobacco|exercise|diet|"
+                               r"physical activity|recreational)\b"),
+    ("medication", r"\b(treat\w* with|taking|receiv\w*|use of|therapy|medication|insulin|metformin|sglt2i?|glp-1|"
+                   r"statins?|steroids?|corticosteroids?|anticoagul\w*|chemotherapy|dose|inhibitors?|agonists?|"
+                   r"antagonists?|diuretics?|ocs|ics|laba|antidepressant\w*|beta-?blockers?|β-blockers?)\b"),
+    ("procedure_or_event", r"\b(surgery|surgical|transplant\w*|myocardial infarction|stroke|tia|hospitali[sz]\w*|"
+                           r"dialysis|radiotherapy|procedure|biopsy|admission|admitted|thrombectomy|bypass|"
+                           r"percutaneous|implant\w*|pacemaker|amputat\w*)\b"),
+    ("diagnosis_or_history", r"\b(diagnos\w*|history of|known|documented|confirmed|disease|disorder|cancer|carcinoma|"
+                             r"malignan\w*|tumou?r|diabetes|hypertension|failure|insufficiency|infection|hiv|hepatitis|"
+                             r"syndrome|stage|allerg\w*|hypersensitivity|psychosis|psychotic|psychiatric|seizures?|"
+                             r"anemia|anaemia|deficiency|metasta\w*|copd|asthma|injury|ulcer|thrombus|thrombosis|"
+                             r"\w+itis|\w+opathy|\w+osis)\b"),
 ]
 CHECKABLE = {"demographic": "structured", "lab_or_vital_threshold": "structured", "medication": "structured",
              "diagnosis_or_history": "structured", "procedure_or_event": "structured",
-             "pregnancy_contraception": "partly", "participation_logistics": "person",
-             "consent_or_capacity": "person", "investigator_judgement": "person", "other": "partly"}
+             "pregnancy_contraception": "partly", "clinical_score": "partly", "substance_or_lifestyle": "partly",
+             "participation_logistics": "person", "consent_or_capacity": "person", "investigator_judgement": "person",
+             "other": "partly"}
 LAB_PATTERNS = {"HbA1c (%)": r"(?:hba1c|a1c)[^.;\n]{0,40}?(\d{1,2}(?:\.\d)?)\s*%",
                 "eGFR (mL/min/1.73m2)": r"e?gfr[^.;\n]{0,40}?(\d{2,3})",
                 "BMI (kg/m2)": r"(?:bmi|body mass index)[^.;\n]{0,40}?(\d{2}(?:\.\d)?)",

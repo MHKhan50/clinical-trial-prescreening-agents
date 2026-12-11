@@ -1,0 +1,359 @@
+{
+ "n_trials": 2822,
+ "n_criteria": 49563,
+ "criteria_per_trial_median": 15,
+ "all": {
+  "criteria": 49563,
+  "checkable": {
+   "structured": 0.536,
+   "person": 0.125,
+   "partly": 0.338
+  },
+  "category": {
+   "other": 0.233,
+   "diagnosis_or_history": 0.218,
+   "medication": 0.127,
+   "lab_or_vital_threshold": 0.084,
+   "consent_or_capacity": 0.067,
+   "procedure_or_event": 0.067,
+   "pregnancy_contraception": 0.05,
+   "demographic": 0.041,
+   "participation_logistics": 0.04,
+   "substance_or_lifestyle": 0.033,
+   "clinical_score": 0.022,
+   "investigator_judgement": 0.018
+  }
+ },
+ "by_section": {
+  "inclusion": {
+   "criteria": 20572,
+   "checkable": {
+    "structured": 0.499,
+    "person": 0.172,
+    "partly": 0.329
+   },
+   "category": {
+    "other": 0.238,
+    "diagnosis_or_history": 0.146,
+    "consent_or_capacity": 0.127,
+    "lab_or_vital_threshold": 0.116,
+    "medication": 0.106,
+    "demographic": 0.09,
+    "procedure_or_event": 0.042,
+    "participation_logistics": 0.039,
+    "pregnancy_contraception": 0.039,
+    "clinical_score": 0.034,
+    "substance_or_lifestyle": 0.018,
+    "investigator_judgement": 0.006
+   }
+  },
+  "exclusion": {
+   "criteria": 28991,
+   "checkable": {
+    "partly": 0.345,
+    "structured": 0.563,
+    "person": 0.092
+   },
+   "category": {
+    "diagnosis_or_history": 0.269,
+    "other": 0.229,
+    "medication": 0.141,
+    "procedure_or_event": 0.086,
+    "lab_or_vital_threshold": 0.061,
+    "pregnancy_contraception": 0.059,
+    "substance_or_lifestyle": 0.043,
+    "participation_logistics": 0.041,
+    "investigator_judgement": 0.026,
+    "consent_or_capacity": 0.025,
+    "clinical_score": 0.014,
+    "demographic": 0.006
+   }
+  }
+ },
+ "by_condition": {
+  "COPD": {
+   "criteria": 4570,
+   "checkable": {
+    "structured": 0.5,
+    "partly": 0.376,
+    "person": 0.123
+   },
+   "category": {
+    "other": 0.26,
+    "diagnosis_or_history": 0.234,
+    "medication": 0.091,
+    "lab_or_vital_threshold": 0.074,
+    "consent_or_capacity": 0.065,
+    "procedure_or_event": 0.062,
+    "substance_or_lifestyle": 0.056,
+    "pregnancy_contraception": 0.042,
+    "participation_logistics": 0.041,
+    "demographic": 0.039,
+    "clinical_score": 0.019,
+    "investigator_judgement": 0.017
+   }
+  },
+  "asthma": {
+   "criteria": 3666,
+   "checkable": {
+    "structured": 0.537,
+    "partly": 0.321,
+    "person": 0.142
+   },
+   "category": {
+    "diagnosis_or_history": 0.242,
+    "other": 0.203,
+    "medication": 0.169,
+    "consent_or_capacity": 0.071,
+    "pregnancy_contraception": 0.056,
+    "lab_or_vital_threshold": 0.056,
+    "demographic": 0.046,
+    "substance_or_lifestyle": 0.044,
+    "participation_logistics": 0.042,
+    "investigator_judgement": 0.029,
+    "procedure_or_event": 0.025,
+    "clinical_score": 0.017
+   }
+  },
+  "breast cancer": {
+   "criteria": 8905,
+   "checkable": {
+    "structured": 0.607,
+    "partly": 0.258,
+    "person": 0.135
+   },
+   "category": {
+    "diagnosis_or_history": 0.239,
+    "medication": 0.19,
+    "other": 0.169,
+    "consent_or_capacity": 0.081,
+    "lab_or_vital_threshold": 0.078,
+    "procedure_or_event": 0.057,
+    "pregnancy_contraception": 0.054,
+    "demographic": 0.043,
+    "participation_logistics": 0.036,
+    "clinical_score": 0.022,
+    "investigator_judgement": 0.018,
+    "substance_or_lifestyle": 0.012
+   }
+  },
+  "chronic kidney disease": {
+   "criteria": 5877,
+   "checkable": {
+    "structured": 0.551,
+    "partly": 0.325,
+    "person": 0.124
+   },
+   "category": {
+    "other": 0.238,
+    "diagnosis_or_history": 0.186,
+    "medication": 0.115,
+    "procedure_or_event": 0.108,
+    "lab_or_vital_threshold": 0.106,
+    "consent_or_capacity": 0.065,
+    "pregnancy_contraception": 0.052,
+    "participation_logistics": 0.042,
+    "demographic": 0.036,
+    "substance_or_lifestyle": 0.024,
+    "investigator_judgement": 0.017,
+    "clinical_score": 0.011
+   }
+  },
+  "heart failure": {
+   "criteria": 6429,
+   "checkable": {
+    "person": 0.114,
+    "structured": 0.568,
+    "partly": 0.317
+   },
+   "category": {
+    "other": 0.23,
+    "diagnosis_or_history": 0.188,
+    "lab_or_vital_threshold": 0.124,
+    "procedure_or_event": 0.119,
+    "medication": 0.096,
+    "consent_or_capacity": 0.059,
+    "participation_logistics": 0.042,
+    "demographic": 0.041,
+    "pregnancy_contraception": 0.036,
+    "clinical_score": 0.031,
+    "substance_or_lifestyle": 0.02,
+    "investigator_judgement": 0.013
+   }
+  },
+  "hypertension": {
+   "criteria": 6202,
+   "checkable": {
+    "structured": 0.498,
+    "person": 0.116,
+    "partly": 0.387
+   },
+   "category": {
+    "other": 0.286,
+    "diagnosis_or_history": 0.219,
+    "lab_or_vital_threshold": 0.089,
+    "medication": 0.083,
+    "procedure_or_event": 0.063,
+    "pregnancy_contraception": 0.063,
+    "consent_or_capacity": 0.063,
+    "demographic": 0.043,
+    "participation_logistics": 0.04,
+    "substance_or_lifestyle": 0.027,
+    "investigator_judgement": 0.013,
+    "clinical_score": 0.011
+   }
+  },
+  "major depressive disorder": {
+   "criteria": 7160,
+   "checkable": {
+    "structured": 0.429,
+    "person": 0.128,
+    "partly": 0.442
+   },
+   "category": {
+    "other": 0.284,
+    "diagnosis_or_history": 0.211,
+    "medication": 0.124,
+    "consent_or_capacity": 0.07,
+    "substance_or_lifestyle": 0.056,
+    "clinical_score": 0.052,
+    "pregnancy_contraception": 0.051,
+    "procedure_or_event": 0.042,
+    "participation_logistics": 0.041,
+    "demographic": 0.036,
+    "investigator_judgement": 0.018,
+    "lab_or_vital_threshold": 0.015
+   }
+  },
+  "type 2 diabetes": {
+   "criteria": 6754,
+   "checkable": {
+    "structured": 0.574,
+    "person": 0.123,
+    "partly": 0.303
+   },
+   "category": {
+    "diagnosis_or_history": 0.227,
+    "other": 0.209,
+    "medication": 0.126,
+    "lab_or_vital_threshold": 0.125,
+    "consent_or_capacity": 0.061,
+    "procedure_or_event": 0.053,
+    "pregnancy_contraception": 0.047,
+    "demographic": 0.043,
+    "participation_logistics": 0.04,
+    "substance_or_lifestyle": 0.039,
+    "investigator_judgement": 0.022,
+    "clinical_score": 0.008
+   }
+  }
+ },
+ "share_trials_inclusion_fully_structured": 0.073,
+ "lab_thresholds": {
+  "BMI (kg/m2)": {
+   "n": 601,
+   "median": 25.0,
+   "values_common": [
+    [
+     25.0,
+     79
+    ],
+    [
+     30.0,
+     79
+    ],
+    [
+     18.0,
+     78
+    ],
+    [
+     18.5,
+     52
+    ],
+    [
+     35.0,
+     50
+    ]
+   ]
+  },
+  "eGFR (mL/min/1.73m2)": {
+   "n": 573,
+   "median": 30.0,
+   "values_common": [
+    [
+     30.0,
+     152
+    ],
+    [
+     60.0,
+     127
+    ],
+    [
+     15.0,
+     63
+    ],
+    [
+     45.0,
+     57
+    ],
+    [
+     20.0,
+     57
+    ]
+   ]
+  },
+  "HbA1c (%)": {
+   "n": 310,
+   "median": 7.5,
+   "values_common": [
+    [
+     6.5,
+     61
+    ],
+    [
+     10.0,
+     48
+    ],
+    [
+     7.0,
+     39
+    ],
+    [
+     7.5,
+     38
+    ],
+    [
+     9.0,
+     28
+    ]
+   ]
+  },
+  "LVEF (%)": {
+   "n": 361,
+   "median": 45.0,
+   "values_common": [
+    [
+     50.0,
+     143
+    ],
+    [
+     40.0,
+     94
+    ],
+    [
+     35.0,
+     39
+    ],
+    [
+     45.0,
+     35
+    ],
+    [
+     30.0,
+     15
+    ]
+   ]
+  }
+ },
+ "retrieved": "2026-12-11"
+}
