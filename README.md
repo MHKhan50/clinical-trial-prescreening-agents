@@ -6,7 +6,7 @@ Version `0.1.0`
 
 ClinMatch explores how agentic workflows can convert structured eligibility criteria into traceable candidate evaluations, expose missing information, flag consent status and route every potential candidate to human review.
 
-## Why this is a substantial project
+## Components
 - Multi-agent orchestration with separated responsibilities.
 - Structured synthetic patient and trial-protocol records.
 - Criterion-by-criterion eligibility trace.
@@ -85,9 +85,6 @@ pytest -q
 clinmatch demo
 clinmatch benchmark --output reports/benchmark.json
 ```
-
-## Suggested GitHub repository
-`clinmatch-agenticresearch`
 
 ## Safety and scope
 All included profiles and protocols are fictional. This is not a medical device or clinical decision-support system. It does not assess real patient eligibility, recommend treatment, diagnose disease, access medical records, contact patients or enrol participants. No real-world clinical action may be based on its output. Qualified clinical research staff and trial sites must independently verify all criteria and decisions.
