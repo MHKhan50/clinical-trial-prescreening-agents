@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trial Criteria Checkability</title>
+<style>
+  :root { --blue:#1F4E9C; --yellow:#E3A800; --red:#C8102E; --green:#5FA65A; --ink:#1c2430; --muted:#5b6573; --line:#dfe3ea; --bg:#f6f7f9; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width:1000px; margin:0 auto; padding:28px 20px 48px; }
+  h1 { margin:0 0 4px; font-size:26px; color:var(--blue); }
+  .sub { color:var(--muted); margin:0 0 16px; }
+  .warn { border-left:4px solid var(--red); background:#fff; padding:10px 14px; margin:0 0 20px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:16px; margin-bottom:16px; }
+  textarea { width:100%; min-height:220px; font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace; border:1px solid var(--line); border-radius:6px; padding:10px; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:10px; }
+  button { background:var(--blue); color:#fff; border:0; border-radius:6px; padding:9px 16px; font:inherit; cursor:pointer; }
+  button.ghost { background:#fff; color:var(--blue); border:1px solid var(--blue); }
+  .stack { display:flex; height:22px; border-radius:5px; overflow:hidden; margin:8px 0 6px; border:1px solid var(--line); }
+  .stack span { height:100%; }
+  .legend { display:flex; gap:16px; flex-wrap:wrap; font-size:13px; color:var(--muted); }
+  .legend i { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:6px; vertical-align:-1px; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:7px 9px; border-bottom:1px solid var(--line); font-size:14px; vertical-align:top; }
+  th { background:#eef2f8; font-weight:600; }
+  .pill { display:inline-block; padding:1px 8px; border-radius:10px; font-size:12px; color:#fff; white-space:nowrap; }
+  .structured { background:var(--blue); } .partly { background:var(--yellow); color:#1c2430; } .person { background:var(--red); }
+  .verdict { font-weight:600; margin:6px 0 0; }
+  footer { color:var(--muted); font-size:13px; margin-top:24px; }
+  a { color:var(--blue); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Trial Criteria Checkability</h1>
+  <p class="sub">Paste a trial's eligibility criteria. Each criterion is placed in one of 12 categories and marked as checkable from <b>structured</b> EHR fields, <b>partly</b> checkable, or needing <b>a person</b>. The rules run in your browser; nothing is sent anywhere.</p>
+  <div class="warn"><b>Research demo only.</b> Keyword rules, not a clinical tool and not an eligibility decision. "Structured" means a field normally exists in an EHR, not that it is recorded or correct for a patient.</div>
+
+  <div class="card">
+    <textarea id="txt" spellcheck="false" placeholder="Inclusion Criteria:&#10;* Adults aged 18 years or older&#10;...&#10;Exclusion Criteria:&#10;* Pregnant or breastfeeding"></textarea>
+    <div class="row">
+      <button id="go">Check criteria</button>
+      <button class="ghost" data-ex="NCT07352891">Example: heart failure trial</button>
+      <button class="ghost" data-ex="NCT06461377">Example: type 2 diabetes trial</button>
+    </div>
+  </div>
+
+  <div class="card" id="res" style="display:none">
+    <div id="summary"></div>
+    <div class="stack" id="stack"></div>
+    <div class="legend"><span><i class="structured"></i>Structured EHR fields</span><span><i class="partly"></i>Partly (scores, pregnancy, lifestyle, free text)</span><span><i class="person"></i>Needs a person (consent, judgement, logistics)</span></div>
+    <p class="verdict" id="verdict"></p>
+    <table><thead><tr><th>#</th><th>Section</th><th>Criterion</th><th>Category</th><th>Checkable</th></tr></thead><tbody id="rows"></tbody></table>
+  </div>
+
+  <div class="card">
+    <b>Context.</b> On 49,563 criteria from 2,822 recruiting trials on ClinicalTrials.gov, 54% were structured, 34% partly and 12% needed a person, and only 7% of trials had inclusion criteria that were all structured.
+    Dataset: <a href="https://huggingface.co/datasets/MHkhan50/clinicaltrials-eligibility-checkability">MHkhan50/clinicaltrials-eligibility-checkability</a>.
+    Code: <a href="https://github.com/MHKhan50/clinical-trial-prescreening-agents">github.com/MHKhan50/clinical-trial-prescreening-agents</a>.
+  </div>
+  <footer>Muzammal Hussain, independent researcher, Glasgow. Examples are registry text from ClinicalTrials.gov (US National Library of Medicine). The JavaScript rules give the same category as the Python rules on all 49,563 criteria in the dataset.</footer>
+</main>
+<script>
+const RULES = [["consent_or_capacity", "(?:(?<=[\\p{L}\\p{N}\\p{M}_])(?![\\p{L}\\p{N}\\p{M}_])|(?<![\\p{L}\\p{N}\\p{M}_])(?=[\\p{L}\\p{N}\\p{M}_]))(informed consent|written consent|given consent|consent to participate|consent form|assent|willing[\\p{L}\\p{N}\\p{M}_]*|able to (understand|comply|read|follow|give)|comply with|cooperat[\\p{L}\\p{N}\\p{M}_]*|signed)(?:(?<=[\\p{L}\\p{N}\\p{M}_])(?![\\p{L}\\p{N}\\p{M}_])|(?<![\\p{L}\\p{N}\\p{M}_])(?=[\\p{L}\\p{N}\\p{M}_]))"], ["investigator_judgement", "(?:(?<=[\\p{L}\\p{N}\\p{M}_])(?![\\p{L}\\p{N}\\p{M}_])|(?<![\\p{L}\\p{N}\\p{M}_])(?=[\\p{L}\\p{N}\\p{M}_]))(opinion of the (investigator|physician|interventionalist|principal investigator)|investigator('s)? (judg[\\p{L}\\p{N}\\p{M}_]*|discretion|opinion|assessment)|judg(e)?ment of the|in the judg(e)?ment|considered (unsuitable|inappropriate)|as judged by|per study physicians)(?:(?<=[\\p{L}\\p{N}\\p{M}_])(?![\\p{L}\\p{N}\\p{M}_])|(?<![\\p{L}\\p{N}\\p{M}_])(?=[\\p{L}\\p{N}\\p{M}_]))"], ["participation_logistics", "(?:(?<=[\\p{L}\\p{N}\\p{M}_])(?![\\p{L}\\p{N}\\p{M}_])|(?<![\\p{L}\\p{N}\\p{M}_])(?=[\\p{L}\\p{N}\\p{M}_]))(participat[\\p{L}\\p{N}\\p{M}_]* in (another|other|any)|other (clinical )?(trial|stud(y|ies))|enrolled in|investigational (drug|product|device|agent)|previous(ly)? (randomi[sz][\\p{L}\\p{N}\\p{M}_]*|entered)|life expectancy|reside|travel|internet|smartphone|speak|language|english|french|insurance|social security|study fee|availab[\\p{L}\\p{N}\\p{M}_]* for)(?:(?<=[\\p{L}\\p{N}\\p{M}_])(?![\\p{L}\\p{N}\\p{M}_])|(?<![\\p{L}\\p{N}\\p{M}_])(?=[\\p{L}\\p{N}\\p{M}_]))"], ["pregnancy_contraception", "(?:(?<=[\\p{L}\\p{N}\\p{M}_])(?![\\p{L}\\p{N}\\p{M}_])|(?<![\\p{L}\\p{N}\\p{M}_])(?=[\\p{L}\\p{N}\\p{M}_]))(pregnan[\\p{L}\\p{N}\\p{M}_]*|breast-?feeding|lactat[\\p{L}\\p{N}\\p{M}_]*|contracepti[\\p{L}\\p{N}\\p{M}_]*|childbearing|postpartum)(?:(?<=[\\p{L}\\p{N}\\p{M}_])(?![\\p{L}\\p{N}\\p{M}_])|(?<![\\p{L}\\p{N}\\p{M}_])(?=[\\p{L}\\p{N}\\p{M}_]))"], ["clinical_score", "(?:(?<=[\\p{L}\\p{N}\\p{M}_])(?![\\p{L}\\p{N}\\p{M}_])|(?<![\\p{L}\\p{N}\\p{M}_])(?=[\\p{L}\\p{N}\\p{M}_]))(hamd|ham-d|hdrs|madrs|ces-d|phq-?9|gad-?7|ecog|nyha|karnofsky|mmse|mini mental|moca|c-ssrs|columbia|6mwt|six-minute|6-minute|cat score|mmrc|act score|acq|edss|apache|child-pugh|charlson|score of)(?:(?<=[\\p{L}\\p{N}\\p{M}_])(?![\\p{L}\\p{N}\\p{M}_])|(?<![\\p{L}\\p{N}\\p{M}_])(?=[\\p{L}\\p{N}\\p{M}_]))"], ["lab_or_vital_threshold", "(?:(?<=[\\p{L}\\p{N}\\p{M}_])(?![\\p{L}\\p{N}\\p{M}_])|(?<![\\p{L}\\p{N}\\p{M}_])(?=[\\p{L}\\p{N}\\p{M}_]))(hba1c|a1c|egfr|gfr|creatinine|bmi|body mass|blood pressure|systolic|diastolic|sbp|dbp|ejection fraction|lvef|fev1|fvc|dlco|potassium|sodium|alt|ast|bilirubin|hemoglobin|haemoglobin|hb|platelets?|neutrophils?|anc|wbc|white blood cell|inr|ntprobnp|nt-probnp|bnp|ldl|triglycerid[\\p{L}\\p{N}\\p{M}_]*|glucose|uacr|albumin|saturation|spo2|pawp|heart rate|qtc?|troponin|tsh|lipase|amylase)(?:(?<=[\\p{L}\\p{N}\\p{M}_])(?![\\p{L}\\p{N}\\p{M}_])|(?<![\\p{L}\\p{N}\\p{M}_])(?=[\\p{L}\\p{N}\\p{M}_])).*(≥|≤|>|<|=|\\\\<|\\\\>|upper limit|uln|between \\p{Nd}|\\p{Nd}+(\\.\\p{Nd}+)?\\s*(%|mg|mmol|µmol|umol|ml/min|kg/m|mmhg|g/l|g/dl|x ?10|k/|cells|/mcl|/ul))"], ["demographic", "(?:(?<=[\\p{L}\\p{N}\\p{M}_])(?![\\p{L}\\p{N}\\p{M}_])|(?<![\\p{L}\\p{N}\\p{M}_])(?=[\\p{L}\\p{N}\\p{M}_]))(age[sd]?|years? (old|of age)|younger than|older than)(?:(?<=[\\p{L}\\p{N}\\p{M}_])(?![\\p{L}\\p{N}\\p{M}_])|(?<![\\p{L}\\p{N}\\p{M}_])(?=[\\p{L}\\p{N}\\p{M}_])).*\\p{Nd}|^\\s*(male|female|men|women)(?:(?<=[\\p{L}\\p{N}\\p{M}_])(?![\\p{L}\\p{N}\\p{M}_])|(?<![\\p{L}\\p{N}\\p{M}_])(?=[\\p{L}\\p{N}\\p{M}_]))"], ["substance_or_lifestyle", "(?:(?<=[\\p{L}\\p{N}\\p{M}_])(?![\\p{L}\\p{N}\\p{M}_])|(?<![\\p{L}\\p{N}\\p{M}_])(?=[\\p{L}\\p{N}\\p{M}_]))(alcohol|substance|drug (abuse|dependence|use)|smok[\\p{L}\\p{N}\\p{M}_]*|tobacco|exercise|diet|physical activity|recreational)(?:(?<=[\\p{L}\\p{N}\\p{M}_])(?![\\p{L}\\p{N}\\p{M}_])|(?<![\\p{L}\\p{N}\\p{M}_])(?=[\\p{L}\\p{N}\\p{M}_]))"], ["medication", "(?:(?<=[\\p{L}\\p{N}\\p{M}_])(?![\\p{L}\\p{N}\\p{M}_])|(?<![\\p{L}\\p{N}\\p{M}_])(?=[\\p{L}\\p{N}\\p{M}_]))(treat[\\p{L}\\p{N}\\p{M}_]* with|taking|receiv[\\p{L}\\p{N}\\p{M}_]*|use of|therapy|medication|insulin|metformin|sglt2i?|glp-1|statins?|steroids?|corticosteroids?|anticoagul[\\p{L}\\p{N}\\p{M}_]*|chemotherapy|dose|inhibitors?|agonists?|antagonists?|diuretics?|ocs|ics|laba|antidepressant[\\p{L}\\p{N}\\p{M}_]*|beta-?blockers?|β-blockers?)(?:(?<=[\\p{L}\\p{N}\\p{M}_])(?![\\p{L}\\p{N}\\p{M}_])|(?<![\\p{L}\\p{N}\\p{M}_])(?=[\\p{L}\\p{N}\\p{M}_]))"], ["procedure_or_event", "(?:(?<=[\\p{L}\\p{N}\\p{M}_])(?![\\p{L}\\p{N}\\p{M}_])|(?<![\\p{L}\\p{N}\\p{M}_])(?=[\\p{L}\\p{N}\\p{M}_]))(surgery|surgical|transplant[\\p{L}\\p{N}\\p{M}_]*|myocardial infarction|stroke|tia|hospitali[sz][\\p{L}\\p{N}\\p{M}_]*|dialysis|radiotherapy|procedure|biopsy|admission|admitted|thrombectomy|bypass|percutaneous|implant[\\p{L}\\p{N}\\p{M}_]*|pacemaker|amputat[\\p{L}\\p{N}\\p{M}_]*)(?:(?<=[\\p{L}\\p{N}\\p{M}_])(?![\\p{L}\\p{N}\\p{M}_])|(?<![\\p{L}\\p{N}\\p{M}_])(?=[\\p{L}\\p{N}\\p{M}_]))"], ["diagnosis_or_history", "(?:(?<=[\\p{L}\\p{N}\\p{M}_])(?![\\p{L}\\p{N}\\p{M}_])|(?<![\\p{L}\\p{N}\\p{M}_])(?=[\\p{L}\\p{N}\\p{M}_]))(diagnos[\\p{L}\\p{N}\\p{M}_]*|history of|known|documented|confirmed|disease|disorder|cancer|carcinoma|malignan[\\p{L}\\p{N}\\p{M}_]*|tumou?r|diabetes|hypertension|failure|insufficiency|infection|hiv|hepatitis|syndrome|stage|allerg[\\p{L}\\p{N}\\p{M}_]*|hypersensitivity|psychosis|psychotic|psychiatric|seizures?|anemia|anaemia|deficiency|metasta[\\p{L}\\p{N}\\p{M}_]*|copd|asthma|injury|ulcer|thrombus|thrombosis|[\\p{L}\\p{N}\\p{M}_]+itis|[\\p{L}\\p{N}\\p{M}_]+opathy|[\\p{L}\\p{N}\\p{M}_]+osis)(?:(?<=[\\p{L}\\p{N}\\p{M}_])(?![\\p{L}\\p{N}\\p{M}_])|(?<![\\p{L}\\p{N}\\p{M}_])(?=[\\p{L}\\p{N}\\p{M}_]))"]];
+const CHECKABLE = {"demographic": "structured", "lab_or_vital_threshold": "structured", "medication": "structured", "diagnosis_or_history": "structured", "procedure_or_event": "structured", "pregnancy_contraception": "partly", "clinical_score": "partly", "substance_or_lifestyle": "partly", "participation_logistics": "person", "consent_or_capacity": "person", "investigator_judgement": "person", "other": "partly"};
+const EXAMPLES = {"NCT07352891": "Inclusion Criteria:\n\n1. Adults aged ≥18 years.\n2. Hospitalised at a secondary or tertiary hospital with established heart failure care capacity.\n3. Diagnosed with HFrEF within the past 3 months according to the 2022 ACC/AHA/HFSA guideline diagnostic pathway, including: LVEF ≤40% by echocardiography; typical heart-failure symptoms and/or signs; and exclusion of non-HF causes of symptoms.\n4. Not optimized on guideline-directed medical therapy (GDMT) at enrollment, defined as at least two of the following four foundational drug classes not initiated or administered at \\<50% target dose.\n5. Written informed consent provided.\n\nExclusion Criteria:\n\n1. Absolute contraindication to heart failure pharmacotherapy.\n2. History of heart transplantation or currently on a transplant waiting list.\n3. Receiving or planning implantation of a left ventricular assist device.\n4. Pregnant or breastfeeding women.\n5. Organ transplantation within the past 12 months.\n6. Unable to use the remote management platform as required (e.g., cognitive impairment or lack of caregiver support).\n7. Unable to perform blood pressure or body-weight monitoring (e.g., severe limb disability).\n8. Unable to express willingness or comply with follow-up requirements (e.g., unable to use internet-enabled devices).\n9. Any other condition judged by the investigator to make the patient unsuitable for participation.", "NCT06461377": "Inclusion Criteria:\n\n1. Patients aged 18-70 years\n2. Patients with T2DM who meet the diagnostic guidelines\n3. The patient signed the relevant informed consent form\n4. Being overweight or obese\n\nExclusion Criteria:\n\n1. \\<18 years old\n2. Pregnant or lactating women\n3. Acute and chronic pancreatitis\n4. Recent acute complications of diabetes\n5. Arrhythmia or taking drugs that affect heart rate\n6. Thyroid disease\n7. Severe organ dysfunction\n8. Denial of informed consen"};
+const LABEL = {structured:"structured", partly:"partly", person:"needs a person"};
+const RX = RULES.map(([n, p]) => [n, new RegExp(p, "u")]);
+function classify(c) { const low = c.toLowerCase(); for (const [n, r] of RX) if (r.test(low)) return n; return "other"; }
+function splitCriteria(text) {
+  let section = "inclusion"; const out = [];
+  for (const raw of text.replace(/\r/g, "").split("\n")) {
+    let line = raw.replace(/^\s+|\s+$/gu, ""); const low = line.toLowerCase();
+    if (!line) continue;
+    if (/^(key )?inclusion criteria/.test(low)) { section = "inclusion"; continue; }
+    if (/^(key )?exclusion criteria/.test(low)) { section = "exclusion"; continue; }
+    line = line.replace(/^([*\-•·]|\p{Nd}{1,2}[.)])\s*/u, "").replace(/^\s+|\s+$/gu, "");
+    if ([...line].length >= 8 && !line.endsWith(":")) out.push([section, line]);
+  }
+  return out;
+}
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function run() {
+  const items = splitCriteria(document.getElementById("txt").value).map(([s, c]) => { const cat = classify(c); return {s, c, cat, k: CHECKABLE[cat]}; });
+  const res = document.getElementById("res");
+  if (!items.length) { res.style.display = "none"; return; }
+  res.style.display = "block";
+  const n = items.length, cnt = {structured:0, partly:0, person:0};
+  items.forEach(x => cnt[x.k]++);
+  document.getElementById("summary").innerHTML = `<b>${n} criteria</b>: ${cnt.structured} structured (${Math.round(100*cnt.structured/n)}%), ${cnt.partly} partly (${Math.round(100*cnt.partly/n)}%), ${cnt.person} need a person (${Math.round(100*cnt.person/n)}%).`;
+  document.getElementById("stack").innerHTML = ["structured","partly","person"].map(k => `<span class="${k}" style="width:${100*cnt[k]/n}%"></span>`).join("");
+  const inc = items.filter(x => x.s === "inclusion"), incAll = inc.length && inc.every(x => x.k === "structured");
+  document.getElementById("verdict").textContent = incAll
+    ? "Every inclusion criterion is structured: an agent could in principle check eligibility from EHR fields alone."
+    : `${inc.filter(x => x.k !== "structured").length} of ${inc.length} inclusion criteria are not fully structured: an agent can help rule patients out, but a person must confirm eligibility.`;
+  document.getElementById("rows").innerHTML = items.map((x, i) => `<tr><td>${i+1}</td><td>${x.s}</td><td>${esc(x.c)}</td><td>${x.cat.replace(/_/g, " ")}</td><td><span class="pill ${x.k}">${LABEL[x.k]}</span></td></tr>`).join("");
+}
+document.getElementById("go").onclick = run;
+document.querySelectorAll("[data-ex]").forEach(b => b.onclick = () => { document.getElementById("txt").value = EXAMPLES[b.dataset.ex]; run(); });
+</script>
+</body>
+</html>
