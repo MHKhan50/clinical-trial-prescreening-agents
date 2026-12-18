@@ -16,6 +16,8 @@ ClinMatch explores how agentic workflows can convert structured eligibility crit
 - Research protocol with baselines, metrics and evaluation plan.
 
 ## Real-registry study: how much of trial eligibility can a prescreening agent check?
+Try it: [Trial Criteria Checkability](https://huggingface.co/spaces/MHkhan50/trial-criteria-checkability) (paste any trial's criteria; runs in the browser). Data: [MHkhan50/clinicaltrials-eligibility-checkability](https://huggingface.co/datasets/MHkhan50/clinicaltrials-eligibility-checkability).
+
 Before any agent screens patients, one number sets its ceiling: how many eligibility criteria can be decided from the
 structured fields of an electronic health record at all. This study measures it on real protocols.
 
