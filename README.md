@@ -90,3 +90,9 @@ clinmatch benchmark --output reports/benchmark.json
 
 ## Safety and scope
 All included profiles and protocols are fictional. This is not a medical device or clinical decision-support system. It does not assess real patient eligibility, recommend treatment, diagnose disease, access medical records, contact patients or enrol participants. No real-world clinical action may be based on its output. Qualified clinical research staff and trial sites must independently verify all criteria and decisions.
+
+## Authors
+
+**Muzammal Hussain**
+
+Software engineer, data scientist and AI researcher based in Glasgow, United Kingdom (ORCID: [0009-0001-2570-5686](https://orcid.org/0009-0001-2570-5686)).
