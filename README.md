@@ -1,5 +1,7 @@
 # ClinMatch: Clinical-Trial Prescreening Agents
 
+[![tests](https://github.com/MHKhan50/clinical-trial-prescreening-agents/actions/workflows/tests.yml/badge.svg)](https://github.com/MHKhan50/clinical-trial-prescreening-agents/actions/workflows/tests.yml)
+
 Version `0.1.0`
 
 **A multi-agent research platform prototype for auditable clinical-trial prescreening.**
