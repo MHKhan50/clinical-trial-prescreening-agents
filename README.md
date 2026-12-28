@@ -17,6 +17,20 @@ ClinMatch explores how agentic workflows can convert structured eligibility crit
 - Reproducible JSON benchmark export.
 - Research protocol with baselines, metrics and evaluation plan.
 
+## Use it: a prescreening worksheet for one trial
+
+```bash
+python -m clinmatch.worksheet NCT01234567 --out worksheet.csv     # fetched from ClinicalTrials.gov
+python -m clinmatch.worksheet criteria.txt --out worksheet.csv    # or pasted criteria
+```
+
+Splits the trial's eligibility text into criteria, classifies each with the study's rules and orders them for a
+research coordinator: what can be answered from the record first, then what is partly checkable, then what only a
+person can judge (consent, capacity, investigator opinion), each with an empty answer column. The header gives
+that trial's ceiling, the share of its criteria a record could decide. It decides nothing; the investigator
+confirms eligibility. Unlike matching systems such as TrialGPT, it does not rank patients; it makes the manual
+check faster and shows where automation cannot help.
+
 ## Real-registry study: how much of trial eligibility can a prescreening agent check?
 Try it: [Trial Criteria Checkability](https://huggingface.co/spaces/MHkhan50/trial-criteria-checkability) (paste any trial's criteria; runs in the browser). Data: [MHkhan50/clinicaltrials-eligibility-checkability](https://huggingface.co/datasets/MHkhan50/clinicaltrials-eligibility-checkability).
 
