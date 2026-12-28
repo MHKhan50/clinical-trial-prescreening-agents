@@ -56,7 +56,7 @@ def main(argv=None):
     if re.fullmatch(r"NCT\d{8}", a.trial.upper()):
         t = fetch_trial(a.trial.upper())
     else:
-        t = {"id": Path(a.trial).stem, "title": "", "criteria": Path(a.trial).read_text(encoding="utf-8")}
+        t = {"id": "", "title": "", "criteria": Path(a.trial).read_text(encoding="utf-8")}
     rows, share = worksheet(t["criteria"])
     with open(a.out, "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=["no", "section", "criterion", "category", "source", "answer"])
