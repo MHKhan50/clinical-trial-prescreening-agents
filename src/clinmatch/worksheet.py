@@ -62,7 +62,8 @@ def main(argv=None):
         w = csv.DictWriter(fh, fieldnames=["no", "section", "criterion", "category", "source", "answer"])
         w.writeheader()
         w.writerows(rows)
-    print(f"{t['id']} {t['title']}".strip())
+    if t.get("id"):
+        print(f"{t['id']} {t['title']}".strip())
     print(f"{len(rows)} criteria; {share:.0%} can be answered from the record, the rest partly or by a person "
           f"-> {a.out}")
     print("The worksheet decides nothing: a person fills the answers and the investigator confirms eligibility.")
