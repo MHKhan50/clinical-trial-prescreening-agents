@@ -21,7 +21,17 @@ def main(argv=None):
     d.add_argument("--version", action="append", default=[], help="VERSION=YYYY-MM-DD effective date; repeat")
     d.add_argument("--today", default=None)
     d.add_argument("--output", type=Path, default=Path("reports/deviations.md"))
+    m = sub.add_parser("match", help="match a clinic's patients to several trials, every decision explained")
+    m.add_argument("--patients", type=Path, required=True)
+    m.add_argument("--trials", type=Path, required=True)
+    m.add_argument("--max-km", type=float, help="flag candidates whose nearest site is further than this")
+    m.add_argument("--lang", default="en", choices=("en", "ur-roman"))
+    m.add_argument("--user", default="coordinator")
+    m.add_argument("--salt", help="write a masked summary for sharing")
+    m.add_argument("--out", type=Path, default=Path("reports/match"))
     args = parser.parse_args(argv)
+    if args.command == "match":
+        return _match(args)
     if args.command == "deviations":
         from . import deviation as dv
         rules, unread = dv.read_rules(args.eligibility.read_text(encoding="utf-8"))
@@ -43,6 +53,45 @@ def main(argv=None):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
         print(f"Exported {result['candidate_evaluations']} evaluations to {path}")
+    return 0
+
+
+def _match(a) -> int:
+    from . import match as M
+
+    patients, trials = M.read_patients(a.patients), M.read_trials(a.trials)
+    res = M.match_all(patients, trials, a.max_km)
+    a.out.mkdir(parents=True, exist_ok=True)
+    (a.out / "matches.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+    M.to_excel(res, a.out / "matches.xlsx")
+    (a.out / "dashboard.html").write_text(M.dashboard(res, trials), encoding="utf-8")
+    by_id = {t.id: t for t in trials}
+    lines = ["# Prescreening summary", ""]
+    for t in trials:
+        f = M.funnel(res, t.id)
+        lines += [f"## {t.id}: {t.title}", "", f"{f['screened']} screened, {f['possible']} possible "
+                  f"({f['need_person']} need a person to check), {f['not_eligible']} not eligible.", ""]
+        ex = M.top_excluders(res, t.id)
+        if ex:
+            lines += ["Criteria that ruled most people out:", ""] + [f"- {c} ({n})" for c, n in ex] + [""]
+        eq = M.equity(res, patients, t.id, "area")
+        if eq:
+            lines += ["Possible share by area:", ""] + [f"- {e['group']}: {e['possible_share']}" for e in eq] + [""]
+        (a.out / f"invite_{t.id}.txt").write_text(M.patient_text(t, a.lang), encoding="utf-8")
+    (a.out / "summary.md").write_text("\n".join(lines), encoding="utf-8")
+    sheets = a.out / "doctor"
+    sheets.mkdir(exist_ok=True)
+    for m in res:
+        if m["verdict"] != "not eligible":
+            (sheets / f"{m['patient']}_{m['trial']}.md").write_text(M.doctor_summary(m, by_id[m["trial"]]),
+                                                                     encoding="utf-8")
+    if a.salt:
+        masked = [{**{k: v for k, v in m.items() if k != "details"}, "patient": M.mask_id(m["patient"], a.salt)}
+                  for m in res]
+        (a.out / "matches_masked.json").write_text(json.dumps(masked, indent=1), encoding="utf-8")
+    M.audit(a.out / "audit.jsonl", a.user, res)
+    n = sum(m["verdict"] != "not eligible" for m in res)
+    print(f"{len(res)} patient-trial pairs, {n} possible; written to {a.out} (every candidate goes to a person)")
     return 0
 
 

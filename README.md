@@ -10,6 +10,24 @@ ClinMatch explores how agentic workflows can convert structured eligibility crit
 
 **Main finding (real data):** About half of the criteria can be checked from structured data.
 
+## Matching a clinic's patients to several trials
+
+`clinmatch match` screens a clinic's own patient list against several trials at once; the study and its results
+are unchanged. It never enrols anyone: every possible candidate goes to a person, and the investigator decides.
+
+```bash
+clinmatch match --patients examples/match/patients.csv --trials examples/match/trials.json --max-km 50 --salt SECRET
+```
+
+| Part | What it does |
+|---|---|
+| Criteria | each criterion is met, not met or unknown, with the reason; lab thresholds in either order ("HbA1c between 7% and 10.5%", "BMI 25 or above"); named conditions, including exclusions |
+| Codes and units | conditions in ICD-10 or SNOMED CT recognised; HbA1c % and mmol/mol, creatinine µmol/L and mg/dL converted to the criterion's unit |
+| Distance | nearest trial site in km; candidates beyond a set distance flagged |
+| For people | a one-page summary per candidate for the doctor (not met, unknown, met), and a short invitation text in English or Roman Urdu that says taking part is a choice |
+| Oversight | screened, possible and not-eligible counts per trial; the criteria that rule most people out; the possible share by group (small groups hidden) |
+| Care with data | an Excel workbook (summary and every criterion), a masked summary for sharing, and a hash-chained log of every decision |
+
 ## Easy start (no terminal needed)
 
 1. Download this repository (green **Code** button → **Download ZIP**) and unzip it, or clone it.

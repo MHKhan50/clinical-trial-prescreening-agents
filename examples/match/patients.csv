@@ -1,0 +1,5 @@
+id,age,sex,conditions,medications,hba1c,hba1c_unit,egfr,bmi,lat,lon,area
+P1,58,F,E11;I10,metformin,64,mmol/mol,72,31,55.86,-4.25,G41
+P2,44,M,44054006,metformin;insulin,7.1,%,40,27,55.95,-3.19,EH1
+P3,70,F,I10,,,,85,24,55.86,-4.25,G41
+P4,63,M,E11.9,metformin,9.4,%,25,35,57.15,-2.09,AB10

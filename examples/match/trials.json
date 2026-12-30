@@ -1,0 +1,8 @@
+[
+  {"id": "DEMO-T2D-01", "title": "A new weekly tablet for type 2 diabetes", "min_age": 40, "max_age": 75, "sex": "ALL",
+   "criteria": "Inclusion Criteria:\n- Diagnosis of type 2 diabetes\n- HbA1c between 7.0% and 10.5%\n- BMI 25 kg/m2 or above\nExclusion Criteria:\n- eGFR below 30 mL/min/1.73m2\n- Type 1 diabetes\n- Participation in another clinical trial in the last 30 days",
+   "sites": [["Glasgow Royal Infirmary", 55.865, -4.235], ["Aberdeen Royal Infirmary", 57.155, -2.135]]},
+  {"id": "DEMO-HTN-02", "title": "Home blood pressure monitoring with a nurse", "min_age": 18, "max_age": 85,
+   "criteria": "Inclusion Criteria:\n- Hypertension\n- Able to use a smartphone\nExclusion Criteria:\n- Heart failure",
+   "sites": [["Edinburgh Royal Infirmary", 55.92, -3.135]]}
+]
