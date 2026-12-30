@@ -1,0 +1,12 @@
+Inclusion Criteria:
+
+* Adults with type 2 diabetes
+* HbA1c between 7.0% and 10.5% at screening
+* eGFR ≥ 45 mL/min/1.73m²
+* BMI ≤ 40 kg/m²
+
+Exclusion Criteria:
+
+* ALT > 120 U/L
+* Systolic blood pressure ≥ 160 mmHg
+* History of pancreatitis

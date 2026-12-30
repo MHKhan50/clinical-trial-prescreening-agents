@@ -74,6 +74,24 @@ correct for a given patient.
 Run: Kaggle notebook `notebooks/clinmatch_ctgov_cpu.ipynb` or `python src/clinmatch/ctgov.py` (internet needed).
 Trial records used are in `results/ctgov/trials.jsonl.gz`.
 
+## After enrolment: protocol deviation check
+
+`clinmatch deviations` checks participant records against the protocol and links every finding to the clause it breaks:
+consent before a study procedure, consent on an out-of-date version, a screening value outside a numeric inclusion range
+(or inside an exclusion range), age outside the limits, a visit outside its window and a missed visit. Numeric criteria
+are read from the protocol's own eligibility text; criteria that cannot be read into a number are listed for a person.
+
+```bash
+clinmatch deviations --eligibility examples/deviation/eligibility.txt --schedule examples/deviation/schedule.txt \
+  --participants examples/deviation/participants.csv --min-age 18 --max-age 75 \
+  --version 1.0=2026-10-01 --version 2.0=2027-01-01 --today 2027-05-01
+```
+
+On the synthetic example (5 participants) it finds 7 major deviations (one consent before procedure, one old consent
+version, five eligibility breaches), 3 minor (one visit out of window, two missed visits) and 1 missing value to verify;
+the participant with no planted problem gets none. Findings are proposals for the study team and monitor; nothing is
+reported to a sponsor or ethics committee automatically.
+
 ## Components
 - Multi-agent orchestration with separated responsibilities.
 - Structured synthetic patient and trial-protocol records.
