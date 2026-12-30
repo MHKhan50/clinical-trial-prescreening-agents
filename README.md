@@ -132,6 +132,10 @@ All included profiles and protocols are fictional. This is not a medical device 
 - **Real-registry study:** The categories come from rules, not from annotators; 23% of criteria fall outside every rule and are counted as *partly*. A random sample of 300 criteria with their rule label is in `results/ctgov/criteria_sample_for_checking.csv` for manual checking (column `correct_category`); agreement will be reported once it is labelled. "Structured" means a field normally exists in an EHR, not that it is recorded or correct for a given patient.
 - **Prototype:** All included profiles and protocols are fictional; see Safety and scope.
 
+## Datasets, models and demos
+
+- Dataset (Kaggle): <https://www.kaggle.com/datasets/muzammalhussain11/clinicaltrials-eligibility-checkability>
+
 ## Authors
 
 **Muzammal Hussain**
