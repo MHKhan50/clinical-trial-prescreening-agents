@@ -22,7 +22,9 @@ def main(argv=None):
     d.add_argument("--today", default=None)
     d.add_argument("--output", type=Path, default=Path("reports/deviations.md"))
     m = sub.add_parser("match", help="match a clinic's patients to several trials, every decision explained")
-    m.add_argument("--patients", type=Path, required=True)
+    m.add_argument("--patients", type=Path, help="patients CSV (or use --carepath)")
+    m.add_argument("--carepath", type=Path, help="an EHR/Synthea CSV export or FHIR folder, read by CarePath")
+    m.add_argument("--carepath-format", choices=("csv", "fhir"), default="csv")
     m.add_argument("--trials", type=Path, required=True)
     m.add_argument("--max-km", type=float, help="flag candidates whose nearest site is further than this")
     m.add_argument("--lang", default="en", choices=("en", "ur-roman"))
@@ -59,7 +61,14 @@ def main(argv=None):
 def _match(a) -> int:
     from . import match as M
 
-    patients, trials = M.read_patients(a.patients), M.read_trials(a.trials)
+    if a.carepath:
+        from . import carepath_link
+        patients = carepath_link.read(a.carepath, a.carepath_format)
+    elif a.patients:
+        patients = M.read_patients(a.patients)
+    else:
+        raise SystemExit("give --patients CSV or --carepath folder")
+    trials = M.read_trials(a.trials)
     res = M.match_all(patients, trials, a.max_km)
     a.out.mkdir(parents=True, exist_ok=True)
     (a.out / "matches.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
