@@ -1,4 +1,3 @@
-from dataclasses import asdict
 
 class IntakeAgent:
     def run(self, patients):

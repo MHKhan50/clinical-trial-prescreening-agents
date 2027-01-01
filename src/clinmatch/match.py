@@ -47,7 +47,7 @@ def condition_names(values: list[str]) -> set[str]:
         v = v.strip()
         if not v:
             continue
-        key = v.split(".")[0].upper() if re.fullmatch(r"[A-Z]\d{2}(\.\d+)?", v, re.I) else v
+        key = v.split(".")[0].upper() if re.fullmatch(r"[A-Z]\d{2}(\.\d+)?", v, re.IGNORECASE) else v
         out.add(CODES.get(key, CODES.get(v, v.lower())))
     return out
 
@@ -136,7 +136,7 @@ def read_trials(path: Path) -> list[Trial]:
 # --------------------------------------------------------------------------- matching
 
 TRAIL = re.compile(r"(\d+(?:\.\d+)?)\s*(?:%|[a-zµ/²0-9.]+)?\s*(or above|or more|or higher|and above|or greater|"
-                   r"or below|or less|or lower|and below)", re.I)
+                   r"or below|or less|or lower|and below)", re.IGNORECASE)
 
 
 def _trailing_rule(text: str):
@@ -151,7 +151,7 @@ def _trailing_rule(text: str):
         else (None, v)
 
 
-NEG = re.compile(r"\b(no|without|absence of|not have|never)\b", re.I)
+NEG = re.compile(r"\b(no|without|absence of|not have|never)\b", re.IGNORECASE)
 
 
 def judge(p: Patient, kind: str, text: str) -> tuple[str, str]:

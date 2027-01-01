@@ -34,9 +34,9 @@ ANALYTES = {
 OPS = {"≥": ">=", ">=": ">=", "≤": "<=", "<=": "<=", ">": ">", "<": "<", "at least": ">=", "no more than": "<=",
        "greater than": ">", "less than": "<", "above": ">", "below": "<"}
 NUM = r"(\d+(?:\.\d+)?)"
-CMP = re.compile(r"(≥|≤|>=|<=|>|<|at least|no more than|greater than|less than|above|below)\s*" + NUM, re.I)
-BETWEEN = re.compile(r"between\s+" + NUM + r"\s*(?:%|[a-z/²0-9.]+)?\s+and\s+" + NUM, re.I)
-WINDOW = re.compile(r"day\s*(-?\d+)\s*(?:±|\+/-|\+-)\s*(\d+)", re.I)
+CMP = re.compile(r"(≥|≤|>=|<=|>|<|at least|no more than|greater than|less than|above|below)\s*" + NUM, re.IGNORECASE)
+BETWEEN = re.compile(r"between\s+" + NUM + r"\s*(?:%|[a-z/²0-9.]+)?\s+and\s+" + NUM, re.IGNORECASE)
+WINDOW = re.compile(r"day\s*(-?\d+)\s*(?:±|\+/-|\+-)\s*(\d+)", re.IGNORECASE)
 
 
 @dataclass

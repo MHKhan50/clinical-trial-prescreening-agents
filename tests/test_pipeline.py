@@ -1,6 +1,7 @@
+from clinmatch.agents import IntakeAgent
 from clinmatch.pipeline import run_pipeline
 from clinmatch.scenarios import PATIENTS
-from clinmatch.agents import IntakeAgent
+
 
 def test_pipeline_counts():
  r=run_pipeline(); assert (r["patients_processed"],r["trials_processed"],r["candidate_evaluations"])==(5,3,15)

@@ -5,12 +5,15 @@ that the totals match results/ctgov/summary.json before writing.
 
     python scripts/export_criteria.py
 """
-import csv, gzip, io, json, sys
+import csv
+import gzip
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from clinmatch.ctgov import CHECKABLE, classify, split_criteria  # noqa: E402
+from clinmatch.ctgov import CHECKABLE, classify, split_criteria
 
 trials = [json.loads(x) for x in gzip.open(ROOT / "results/ctgov/trials.jsonl.gz", "rt", encoding="utf-8")]
 rows = []

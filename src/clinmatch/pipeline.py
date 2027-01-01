@@ -1,5 +1,12 @@
-from .agents import IntakeAgent, ProtocolParsingAgent, EligibilityAgent, EvidenceAgent, SafetyAndEquityAgent
+from .agents import (
+    EligibilityAgent,
+    EvidenceAgent,
+    IntakeAgent,
+    ProtocolParsingAgent,
+    SafetyAndEquityAgent,
+)
 from .scenarios import PATIENTS, TRIALS
+
 
 def run_pipeline(patients=None, trials=None):
     patients = PATIENTS if patients is None else patients

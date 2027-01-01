@@ -2,7 +2,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from clinmatch import ctgov as C  # noqa: E402
+from clinmatch import ctgov as C
 
 TEXT = """Inclusion Criteria:
 
