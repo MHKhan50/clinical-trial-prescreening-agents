@@ -185,3 +185,10 @@ pre-screening then see exactly the same record.
 **Muzammal Hussain**
 
 Software engineer, data scientist and AI researcher based in Glasgow, United Kingdom (ORCID: [0009-0001-2570-5686](https://orcid.org/0009-0001-2570-5686)).
+
+## Eligibility in plain words
+
+`clinmatch plain eligibility.txt [--model qwen2.5:7b]` writes each criterion in plain words next to the protocol
+text. Symbols and abbreviations are always spelled out by rules. With a local Ollama model, a shorter rewrite is
+used only when every number and every "not" or "without" is still there; otherwise the rules version stays and the
+reason is shown.

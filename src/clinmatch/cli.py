@@ -21,6 +21,10 @@ def main(argv=None):
     d.add_argument("--version", action="append", default=[], help="VERSION=YYYY-MM-DD effective date; repeat")
     d.add_argument("--today", default=None)
     d.add_argument("--output", type=Path, default=Path("reports/deviations.md"))
+    pl = sub.add_parser("plain", help="eligibility criteria in plain words (rules, plus a local model if running)")
+    pl.add_argument("eligibility", type=Path)
+    pl.add_argument("--model", help="Ollama model, e.g. qwen2.5:7b (kept only if numbers and 'not's survive)")
+    pl.add_argument("--output", type=Path, default=Path("reports/plain_eligibility.md"))
     m = sub.add_parser("match", help="match a clinic's patients to several trials, every decision explained")
     m.add_argument("--patients", type=Path, help="patients CSV (or use --carepath)")
     m.add_argument("--carepath", type=Path, help="an EHR/Synthea CSV export or FHIR folder, read by CarePath")
@@ -34,6 +38,14 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.command == "match":
         return _match(args)
+    if args.command == "plain":
+        from . import plain as P
+        rows = P.simplify(P.split(args.eligibility.read_text(encoding="utf-8")),
+                          P.ollama(args.model) if args.model else None)
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(P.markdown(rows), encoding="utf-8")
+        print(f"{len(rows)} criteria, {sum(r['by'] == 'local model' for r in rows)} by the local model; {args.output}")
+        return 0
     if args.command == "deviations":
         from . import deviation as dv
         rules, unread = dv.read_rules(args.eligibility.read_text(encoding="utf-8"))

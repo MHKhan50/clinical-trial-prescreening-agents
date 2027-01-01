@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `clinmatch plain`: eligibility criteria in plain words, with a meaning check on local-model rewrites.
 - `match --carepath`: patients read with CarePath's CSV and FHIR readers (active conditions, latest LOINC labs).
 
 All notable changes to this project, newest first.
