@@ -165,6 +165,21 @@ All included profiles and protocols are fictional. This is not a medical device 
 
 - Dataset (Kaggle): <https://www.kaggle.com/datasets/muzammalhussain11/clinicaltrials-eligibility-checkability>
 
+## One reader with CarePath
+
+```bash
+pip install -e ../carepath-clinic-coordination
+clinmatch match --carepath exports/csv --trials trials.csv
+clinmatch match --carepath exports/fhir --carepath-format fhir --trials trials.csv
+```
+
+ClinMatch can read patients with [CarePath](https://github.com/MHKhan50/carepath-clinic-coordination)'s tested
+readers, for EHR or Synthea CSV exports and HL7 FHIR R4 bundles. The clinic's care-gap list and the trial
+pre-screening then see exactly the same record.
+- **Conditions:** those active on the reference date.
+- **Labs:** the latest value within two years, mapped from LOINC (HbA1c, eGFR, BMI, blood pressure, ALT,
+  potassium, haemoglobin, LVEF).
+
 ## Authors
 
 **Muzammal Hussain**

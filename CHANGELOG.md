@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `match --carepath`: patients read with CarePath's CSV and FHIR readers (active conditions, latest LOINC labs).
+
 All notable changes to this project, newest first.
 
 ## 2026-12-31
